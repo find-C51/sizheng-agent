@@ -62,7 +62,7 @@ class SizhengAgent:
                             'source': filename
                         })
 
-        print(f"📚 知识库已加载，共 {len(chunks)} 个知识块")
+        print(f"[知识库] 已加载 {len(chunks)} 个知识块")
         return chunks
 
     def search_knowledge(self, query: str) -> str:
@@ -86,7 +86,7 @@ class SizhengAgent:
         if not top_chunks:
             return ""
 
-        result = "📖 **相关知识库内容：**\n\n"
+        result = "[知识库检索结果]\n\n"
         for i, (score, chunk) in enumerate(top_chunks, 1):
             result += f"---\n**{chunk['title']}** (来源: {chunk['source']})\n\n{chunk['content']}\n"
         return result
@@ -97,15 +97,23 @@ class SizhengAgent:
 
     def chat(self, question: str) -> str:
         """向智能体提问"""
+        def clean(s):
+            """清理字符串中的非法 surrogate 字符"""
+            return s.encode('utf-8', errors='surrogateescape').decode('utf-8', errors='replace')
+
         # 1. 检索知识库
         knowledge = self.search_knowledge(question)
 
+        # 清理所有内容
+        question = clean(question)
+        knowledge = clean(knowledge)
+
         # 2. 构建消息
-        messages = [{"role": "system", "content": self.system_prompt}]
+        messages = [{"role": "system", "content": clean(self.system_prompt)}]
 
         # 添加历史对话（最近 10 轮）
         for h in self.history[-20:]:
-            messages.append(h)
+            messages.append({"role": h["role"], "content": clean(h["content"])})
 
         # 3. 构建用户消息
         user_content = question
@@ -123,8 +131,10 @@ class SizhengAgent:
                 max_tokens=2000
             )
             answer = response.choices[0].message.content
+            # 清理 surrogate 字符（某些 API 返回内容包含非法 Unicode）
+            answer = answer.encode('utf-8', errors='surrogateescape').decode('utf-8', errors='replace')
         except Exception as e:
-            answer = f"❌ 调用大模型失败: {e}\n\n请检查 config.py 中的 API Key 是否正确。"
+            answer = f"[ERROR] 调用大模型失败: {e}\n\n请检查 config.py 中的 API Key 是否正确。"
 
         # 5. 保存对话历史
         self.history.append({"role": "user", "content": question})
@@ -135,7 +145,7 @@ class SizhengAgent:
     def reset(self):
         """重置对话历史"""
         self.history = []
-        print("🔄 对话历史已清空")
+        print("[OK] 对话历史已清空")
 
     def reload_knowledge(self):
         """重新加载知识库"""

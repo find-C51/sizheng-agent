@@ -10,7 +10,7 @@
 
 # ---- 大模型配置 ----
 # DeepSeek 示例（注册即送免费额度）
-LLM_API_KEY = "your-api-key-here"      # 替换为你的 API Key
+LLM_API_KEY = "sk-39c520537e9340739812d842ae96fd42"      # 你的 DeepSeek API Key
 LLM_BASE_URL = "https://api.deepseek.com"
 LLM_MODEL = "deepseek-chat"
 

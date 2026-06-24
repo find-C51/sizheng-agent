@@ -12,37 +12,37 @@ from agent import SizhengAgent
 
 def print_banner():
     """打印欢迎横幅"""
-    print("""
-╔══════════════════════════════════════════════╗
-║         🧠 思政智能体（Sizheng Agent）        ║
-║   马克思主义思政知识问答 ── 学科教学(思政)    ║
-║               by find-C51                     ║
-╚══════════════════════════════════════════════╝
+    print(r"""
++==============================================+
+|       [Sizheng Agent] 思政智能体              |
+|   马克思主义思政知识问答 -- 学科教学(思政)    |
+|               by find-C51                     |
++==============================================+
 
-📖 输入你的问题，按回车即可获得回答
-🔧 输入 /reset 清空对话 | /reload 重载知识库 | /help 帮助 | /quit 退出
+输入你的问题，按回车即可获得回答
+/reset 清空对话 | /reload 重载知识库 | /help 帮助 | /quit 退出
 """, flush=True)
 
 
 def interactive_mode():
     """交互式对话模式"""
     print_banner()
-    print("⏳ 正在初始化智能体...", flush=True)
+    print("正在初始化智能体...", flush=True)
 
     try:
         agent = SizhengAgent()
     except Exception as e:
-        print(f"❌ 初始化失败: {e}")
-        print("\n💡 请检查 config.py 中的 LLM_API_KEY 是否配置正确")
+        print(f"[ERROR] 初始化失败: {e}")
+        print("\n提示：请检查 config.py 中的 LLM_API_KEY 是否配置正确")
         return
 
-    print("✅ 智能体就绪，开始对话吧！\n", flush=True)
+    print("[OK] 智能体就绪，开始对话吧！\n", flush=True)
 
     while True:
         try:
-            question = input("🙋 你: ").strip()
+            question = input("你: ").strip()
         except (EOFError, KeyboardInterrupt):
-            print("\n👋 再见！")
+            print("\n再见！")
             break
 
         if not question:
@@ -50,15 +50,15 @@ def interactive_mode():
 
         # 处理命令
         if question == "/quit" or question == "/q":
-            print("👋 再见！")
+            print("再见！")
             break
         elif question == "/help":
             print("""
-📖 可用命令：
-  /reset   ─ 清空对话历史
-  /reload  ─ 重新加载知识库
-  /help    ─ 显示此帮助
-  /quit    ─ 退出程序
+可用命令：
+  /reset   -- 清空对话历史
+  /reload  -- 重新加载知识库
+  /help    -- 显示此帮助
+  /quit    -- 退出程序
             """)
             continue
         elif question == "/reset":
@@ -69,7 +69,7 @@ def interactive_mode():
             continue
 
         # 正常问答
-        print("🤖 智能体: ", end="", flush=True)
+        print("智能体: ", end="", flush=True)
         answer = agent.chat(question)
         print(answer)
         print()
